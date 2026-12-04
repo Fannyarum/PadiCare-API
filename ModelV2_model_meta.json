@@ -1,0 +1,30 @@
+{
+  "model": "MobileNetV3-large",
+  "format": "PyTorch .pth (state_dict)",
+  "img_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "class_names": [
+    "bacterial_leaf_blight",
+    "bacterial_leaf_streak",
+    "bacterial_panicle_blight",
+    "blast",
+    "brown_spot",
+    "dead_heart",
+    "downy_mildew",
+    "hispa",
+    "normal",
+    "tungro"
+  ],
+  "best_epoch": 9,
+  "val_loss": 0.12598627962262718,
+  "test_accuracy": 0.9500640204865557
+}

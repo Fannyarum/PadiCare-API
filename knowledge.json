@@ -1,0 +1,176 @@
+{
+  "metadata": {
+    "model_architecture": "MobileNetV3-large",
+    "model_test_accuracy": "95.01%",
+    "standard_reference": "International Rice Research Institute (IRRI). (2013). Standard Evaluation System (SES) for Rice. 5th Edition. Los Baños, Philippines.",
+    "quantification_metric": "Persentase Luas Lesi Daun (Leaf Area Affected / LAA %) = (Piksel Lesi / Total Piksel Daun) * 100",
+    "cakupan_ses_utama": [
+      "blast",
+      "brown_spot",
+      "bacterial_leaf_blight",
+      "normal"
+    ]
+  },
+  "diseases": {
+    "blast": {
+      "nama_penyakit": "Blast (Blas Daun)",
+      "patogen": "Pyricularia oryzae",
+      "tercakup_ses_utama": true,
+      "referensi_gejala": "Ou, S. H. (1985). Rice Diseases. Commonwealth Mycological Institute, Kew, Surrey, England.",
+      "karakteristik_morfologi": "Bercak berbentuk belah ketupat (spindle-shaped) dengan ujung meruncing, bagian tengah berwarna abu-abu keputihan, dan tepi berwarna cokelat kemerahan.",
+      "parameter_kuantitatif_morfometri": {
+        "bentuk_lesi": "Spindle-shaped (elips meruncing)",
+        "aspect_ratio_range": "2.0 - 4.5 (memanjang)",
+        "circularity_range": "0.35 - 0.65"
+      },
+      "standar_keparahan_ses": [
+        { "skala": 1, "min_persen": 0.01, "max_persen": 1.0, "kategori": "Sangat Ringan", "deskripsi": "Bercak kecil seujung jarum hingga titik cokelat (< 1% luas daun)." },
+        { "skala": 3, "min_persen": 1.01, "max_persen": 5.0, "kategori": "Ringan", "deskripsi": "Bercak belah ketupat khas mulai terlihat jelas, luas lesi 1% – 5%." },
+        { "skala": 5, "min_persen": 5.01, "max_persen": 25.0, "kategori": "Sedang", "deskripsi": "Bercak khas blas menyebar menutupi 5% – 25% area permukaan daun." },
+        { "skala": 7, "min_persen": 25.01, "max_persen": 50.0, "kategori": "Berat", "deskripsi": "Bercak menyatu (coalescing) menutupi 25% – 50% area daun." },
+        { "skala": 9, "min_persen": 50.01, "max_persen": 100.0, "kategori": "Sangat Berat", "deskripsi": "Lebih dari 50% daun mati/mengering akibat menyatunya lesi." }
+      ],
+      "rekomendasi_penanganan": "Kurangi dosis pupuk Nitrogen (Urea) berlebih dan bagi pemberiannya secara bertahap (split application). Tingkatkan pemberian pupuk Kalium (KCl) serta unsur Silika (Si) untuk memperkuat dinding sel daun terhadap penetrasi jamur Pyricularia oryzae."
+    },
+    "brown_spot": {
+      "nama_penyakit": "Brown Spot (Bercak Cokelat)",
+      "patogen": "Bipolaris oryzae",
+      "tercakup_ses_utama": true,
+      "referensi_gejala": "Kumar, A., dkk. (2016). Assessment of severity of brown spot of rice using Standard Evaluation System (SES). Indian Journal of Agricultural Sciences.",
+      "karakteristik_morfologi": "Bercak berbentuk bulat hingga oval berwarna cokelat gelap merata dengan lingkaran kuning (halo klorotik) di sekeliling tepi bercak.",
+      "parameter_kuantitatif_morfometri": {
+        "bentuk_lesi": "Bulat hingga oval simetris",
+        "aspect_ratio_range": "1.0 - 1.8",
+        "circularity_range": "0.70 - 0.95"
+      },
+      "standar_keparahan_ses": [
+        { "skala": 1, "min_persen": 0.01, "max_persen": 1.0, "kategori": "Sangat Ringan", "deskripsi": "Bercak cokelat kecil tersebar dengan luas kurang dari 1%." },
+        { "skala": 3, "min_persen": 1.01, "max_persen": 5.0, "kategori": "Ringan", "deskripsi": "Bercak oval cokelat dengan halo kuning menutupi 1% – 5% luas daun." },
+        { "skala": 5, "min_persen": 5.01, "max_persen": 25.0, "kategori": "Sedang", "deskripsi": "Bercak berkembang merata pada 5% – 25% luas daun." },
+        { "skala": 7, "min_persen": 25.01, "max_persen": 50.0, "kategori": "Berat", "deskripsi": "Sebagian besar daun menguning dan bercak menutupi 25% – 50% area." },
+        { "skala": 9, "min_persen": 50.01, "max_persen": 100.0, "kategori": "Sangat Berat", "deskripsi": "Lebih dari 50% daun layu dan mengering." }
+      ],
+      "rekomendasi_penanganan": "Perbaiki drainase lahan dan atasi defisiensi hara tanah dengan menambahkan pupuk Kalium (KCl), Fosfor (SP-36), serta unsur Silika (Si) dan Seng (Zn) untuk meningkatkan ketahanan tanaman terhadap Bipolaris oryzae."
+    },
+    "bacterial_leaf_blight": {
+      "nama_penyakit": "Bacterial Leaf Blight (Hawar Daun Bakteri / Kresek)",
+      "patogen": "Xanthomonas oryzae pv. oryzae",
+      "tercakup_ses_utama": true,
+      "referensi_gejala": "Mew, T. W. (1987). Current status and future prospects of research on bacterial blight of rice. Annual Review of Phytopathology, 25(1), 359-382.",
+      "karakteristik_morfologi": "Garis basah (water-soaked) berwarna kehijauan yang dimulai dari tepi atau ujung daun, kemudian merambat memanjang dan berubah menjadi kuning pucat hingga putih keabu-abuan.",
+      "parameter_kuantitatif_morfometri": {
+        "bentuk_lesi": "Garis memanjang mengikuti tepi/tulang daun",
+        "aspect_ratio_range": "> 4.5 (sangat memanjang)",
+        "circularity_range": "< 0.35"
+      },
+      "standar_keparahan_ses": [
+        { "skala": 1, "min_persen": 0.01, "max_persen": 5.0, "kategori": "Sangat Ringan", "deskripsi": "Garis hawar di ujung/tepi daun meliputi 1% – 5% luas daun." },
+        { "skala": 3, "min_persen": 5.01, "max_persen": 12.0, "kategori": "Ringan", "deskripsi": "Gejala hawar merambat di tepi daun meliputi 6% – 12% luas daun." },
+        { "skala": 5, "min_persen": 12.01, "max_persen": 25.0, "kategori": "Sedang", "deskripsi": "Hawar kuning pucat menutupi 13% – 25% area daun." },
+        { "skala": 7, "min_persen": 25.01, "max_persen": 50.0, "kategori": "Berat", "deskripsi": "Hawar meluas hingga 26% – 50% luas daun." },
+        { "skala": 9, "min_persen": 50.01, "max_persen": 100.0, "kategori": "Sangat Berat", "deskripsi": "Lebih dari 50% daun mengering/kresek total." }
+      ],
+      "rekomendasi_penanganan": "Hentikan pemberian pupuk Nitrogen (Urea) dosis tinggi yang memicu pertumbuhan jaringan lunak rentan bakteri, tambahkan pupuk Kalium (KCl), serta terapkan pengairan berselang (intermittent irrigation)."
+    },
+    "normal": {
+      "nama_penyakit": "Daun Padi Sehat (Normal)",
+      "patogen": "Tidak ada",
+      "tercakup_ses_utama": true,
+      "referensi_gejala": "International Rice Research Institute (IRRI). (2013). Standard Evaluation System (SES) for Rice - Skala 0 (Tidak ada lesi).",
+      "karakteristik_morfologi": "Permukaan daun berwarna hijau merata tanpa adanya bercak nekrotik, halo klorotik, maupun garis basah.",
+      "parameter_kuantitatif_morfometri": {
+        "bentuk_lesi": "Tidak ditemukan lesi",
+        "aspect_ratio_range": "0",
+        "circularity_range": "0"
+      },
+      "standar_keparahan_ses": [
+        { "skala": 0, "min_persen": 0.0, "max_persen": 0.0, "kategori": "Sehat", "deskripsi": "0% area terdampak (daun sehat)." }
+      ],
+      "rekomendasi_penanganan": "Daun dalam kondisi sehat. Pertahankan pemupukan berimbang N-P-K (Urea, SP-36, dan KCl) sesuai fase pertumbuhan tanaman dan lakukan pemantauan rutin."
+    },
+    "bacterial_leaf_streak": {
+      "nama_penyakit": "Bacterial Leaf Streak (Gores Daun Bakteri)",
+      "patogen": "Xanthomonas oryzae pv. oryzicola",
+      "tercakup_ses_utama": false,
+      "referensi_gejala": "Di luar 3 penyakit utama rujukan SES IRRI (2013) dalam lingkup penelitian ini.",
+      "karakteristik_morfologi": "Garis-garis sempit basah berwarna hijau gelap hingga kuning-oranye yang memanjang di antara tulang daun.",
+      "parameter_kuantitatif_morfometri": {
+        "bentuk_lesi": "Garis sempit sejajar tulang daun",
+        "aspect_ratio_range": "-",
+        "circularity_range": "-"
+      },
+      "standar_keparahan_ses": [],
+      "rekomendasi_penanganan": "Untuk pengelolaan hara umum, hindari pupuk Nitrogen (Urea) berlebih dan berikan Kalium (KCl) secara berimbang."
+    },
+    "bacterial_panicle_blight": {
+      "nama_penyakit": "Bacterial Panicle Blight (Hawar Malai Bakteri)",
+      "patogen": "Burkholderia glumae",
+      "tercakup_ses_utama": false,
+      "referensi_gejala": "Di luar 3 penyakit utama rujukan SES IRRI (2013) dalam lingkup penelitian ini.",
+      "karakteristik_morfologi": "Perubahan warna cokelat keabu-abuan pada malai/gabah disertai garis nekrotik memanjang pada daun bendera.",
+      "parameter_kuantitatif_morfometri": {
+        "bentuk_lesi": "Garis nekrotik memanjang",
+        "aspect_ratio_range": "-",
+        "circularity_range": "-"
+      },
+      "standar_keparahan_ses": [],
+      "rekomendasi_penanganan": "Untuk pengelolaan hara umum, hindari pemupukan Nitrogen dosis tinggi menjelang fase pembungaan dan tambahkan pupuk Kalium (KCl)."
+    },
+    "dead_heart": {
+      "nama_penyakit": "Dead Heart (Sundep / Penggerek Batang)",
+      "patogen": "Scirpophaga incertulas",
+      "tercakup_ses_utama": false,
+      "referensi_gejala": "Di luar 3 penyakit utama rujukan SES IRRI (2013) dalam lingkup penelitian ini.",
+      "karakteristik_morfologi": "Pucuk daun tengah menguning, layu, dan mengering akibat kerusakan titik tumbuh batang oleh larva penggerek.",
+      "parameter_kuantitatif_morfometri": {
+        "bentuk_lesi": "Klorosis & nekrosis pucuk daun tengah",
+        "aspect_ratio_range": "-",
+        "circularity_range": "-"
+      },
+      "standar_keparahan_ses": [],
+      "rekomendasi_penanganan": "Untuk pengelolaan hara umum, kurangi pupuk Nitrogen berlebih dan tambahkan Kalium (KCl) serta Silika untuk memperkuat batang."
+    },
+    "downy_mildew": {
+      "nama_penyakit": "Downy Mildew (Bulai Daun Padi)",
+      "patogen": "Sclerophthora macrospora",
+      "tercakup_ses_utama": false,
+      "referensi_gejala": "Di luar 3 penyakit utama rujukan SES IRRI (2013) dalam lingkup penelitian ini.",
+      "karakteristik_morfologi": "Bercak klorotik memutih hingga kekuningan di sepanjang helaian daun disertai pertumbuhan daun terpilin.",
+      "parameter_kuantitatif_morfometri": {
+        "bentuk_lesi": "Bercak klorotik memanjang",
+        "aspect_ratio_range": "-",
+        "circularity_range": "-"
+      },
+      "standar_keparahan_ses": [],
+      "rekomendasi_penanganan": "Untuk pengelolaan hara umum, berikan pemupukan N-P-K berimbang serta perbaiki drainase lahan."
+    },
+    "hispa": {
+      "nama_penyakit": "Rice Hispa (Hama Hispa / Penggorok Daun)",
+      "patogen": "Dicladispa armigera",
+      "tercakup_ses_utama": false,
+      "referensi_gejala": "Di luar 3 penyakit utama rujukan SES IRRI (2013) dalam lingkup penelitian ini.",
+      "karakteristik_morfologi": "Goresan garis-garis putih memanjang sejajar tulang daun akibat kikisan jaringan klorofil daun.",
+      "parameter_kuantitatif_morfometri": {
+        "bentuk_lesi": "Goresan putih sejajar tulang daun",
+        "aspect_ratio_range": "-",
+        "circularity_range": "-"
+      },
+      "standar_keparahan_ses": [],
+      "rekomendasi_penanganan": "Untuk pengelolaan hara umum, hindari pemupukan Nitrogen sekaligus dalam dosis tinggi dan gunakan Kalium (KCl) berimbang."
+    },
+    "tungro": {
+      "nama_penyakit": "Penyakit Tungro (Rice Tungro Disease)",
+      "patogen": "Rice Tungro Bacilliform Virus (RTBV) & RTSV",
+      "tercakup_ses_utama": false,
+      "referensi_gejala": "Di luar 3 penyakit utama rujukan SES IRRI (2013) dalam lingkup penelitian ini.",
+      "karakteristik_morfologi": "Perubahan warna daun menjadi kuning hingga jingga (oranye) dari ujung ke pangkal disertai pertumbuhan tanaman kerdil.",
+      "parameter_kuantitatif_morfometri": {
+        "bentuk_lesi": "Perubahan warna dari ujung ke pangkal daun",
+        "aspect_ratio_range": "-",
+        "circularity_range": "-"
+      },
+      "standar_keparahan_ses": [],
+      "rekomendasi_penanganan": "Untuk pengelolaan hara umum, kurangi pupuk Nitrogen (Urea) agar tidak menarik wereng hijau dan berikan pupuk Kalium (KCl) serta Fosfor (SP-36)."
+    }
+  }
+}
