@@ -4,24 +4,28 @@ import json
 import base64
 import cv2
 import numpy as np
-import torch
-import torch.nn as nn
-from torchvision import models
+import onnxruntime as ort
 from PIL import Image
 from fastapi import FastAPI, File, UploadFile, HTTPException
-
-# Import modul Grad-CAM bawaan dari folder proyek
-from ModelV2_gradcam_utils import make_transform, predict_with_cam
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="PadiCare AI - Sistem Kuantitatif & Grad-CAM (SES IRRI)")
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Tambahan: Ambang batas untuk mendeteksi alang-alang / gulma / bukan daun padi
+# Ambang batas untuk mendeteksi alang-alang / gulma / bukan daun padi
 CONFIDENCE_THRESHOLD = 75.0
 ENTROPY_THRESHOLD = 1.15
 
-# 1. Load Knowledge Base & Metadata Model sesuai struktur folder
+# 1. Load Knowledge Base & Metadata Model
 with open(os.path.join(BASE_DIR, "knowledge.json"), "r", encoding="utf-8") as f:
     KNOWLEDGE_BASE = json.load(f)
 
@@ -30,29 +34,62 @@ with open(os.path.join(BASE_DIR, "ModelV2_model_meta.json"), "r", encoding="utf-
 
 CLASS_NAMES = MODEL_META["class_names"]
 IMG_SIZE = MODEL_META.get("img_size", 224)
-MEAN = MODEL_META.get("mean", [0.485, 0.456, 0.406])
-STD = MODEL_META.get("std", [0.229, 0.224, 0.225])
-MODEL_ARCH = MODEL_META.get("model", "MobileNetV3-large").lower()
+MEAN = np.array(MODEL_META.get("mean", [0.485, 0.456, 0.406]), dtype=np.float32)
+STD = np.array(MODEL_META.get("std", [0.229, 0.224, 0.225]), dtype=np.float32)
 
-# 2. Load Bobot Model (ModelV2_padi_mobilenetv3.pth)
-DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+# 2. Load Model ONNX & Bobot Proyeksi Grad-CAM (Ringan < 70 MB RAM)
+onnx_path = os.path.join(BASE_DIR, "model_padi.onnx")
+ort_session = ort.InferenceSession(onnx_path, providers=["CPUExecutionProvider"])
 
-if "large" in MODEL_ARCH:
-    model = models.mobilenet_v3_large(weights=None)
-else:
-    model = models.mobilenet_v3_small(weights=None)
+cam_weights = np.load(os.path.join(BASE_DIR, "gradcam_weights.npz"))
+FC1_W = cam_weights["fc1_w"]
+FC2_W = cam_weights["fc2_w"]
 
-model.classifier[3] = nn.Linear(model.classifier[3].in_features, len(CLASS_NAMES))
 
-model_path = os.path.join(BASE_DIR, "ModelV2_padi_mobilenetv3.pth")
-state_dict = torch.load(model_path, map_location=DEVICE, weights_only=True)
-if isinstance(state_dict, dict) and "model_state" in state_dict:
-    state_dict = state_dict["model_state"]
+def preprocess_image(pil_image: Image.Image) -> np.ndarray:
+    """Resize dan normalisasi citra sesuai standar ImageNet."""
+    img_resized = pil_image.resize((IMG_SIZE, IMG_SIZE), Image.Resampling.BILINEAR)
+    img_np = np.array(img_resized, dtype=np.float32) / 255.0
+    img_norm = (img_np - MEAN) / STD
+    return np.transpose(img_norm, (2, 0, 1))[np.newaxis, ...]
 
-model.load_state_dict(state_dict)
-model.to(DEVICE).eval()
 
-transform = make_transform(IMG_SIZE, MEAN, STD)
+def predict_with_onnx_cam(pil_image: Image.Image) -> dict:
+    """Inferensi ONNX dan pembuatan overlay heatmap CAM tanpa PyTorch."""
+    input_tensor = preprocess_image(pil_image)
+    logits, fmap = ort_session.run(["logits", "fmap"], {"input": input_tensor})
+
+    # Softmax probabilitas
+    logits_1d = logits[0]
+    exp_logits = np.exp(logits_1d - np.max(logits_1d))
+    probs = exp_logits / np.sum(exp_logits)
+
+    pred_idx = int(np.argmax(probs))
+    confidence = float(probs[pred_idx])
+    label = CLASS_NAMES[pred_idx]
+
+    # Hitung bobot aktivasi kelas (Class Activation Mapping) dari layer terakhir
+    fmap_3d = fmap[0]  # shape: (C, H, W)
+    class_channel_weights = FC2_W[pred_idx] @ FC1_W  # shape: (C,)
+    cam = np.tensordot(class_channel_weights, fmap_3d, axes=([0], [0]))
+    cam = np.maximum(cam, 0)
+
+    if cam.max() > 0:
+        cam = cam / cam.max()
+
+    # Overlay heatmap ke citra asli
+    orig_rgb = np.array(pil_image.resize((IMG_SIZE, IMG_SIZE)))
+    cam_resized = cv2.resize(cam, (IMG_SIZE, IMG_SIZE))
+    heatmap = cv2.applyColorMap(np.uint8(255 * cam_resized), cv2.COLORMAP_JET)
+    heatmap_rgb = cv2.cvtColor(heatmap, cv2.COLOR_BGR2RGB)
+    overlay = np.uint8(0.6 * orig_rgb + 0.4 * heatmap_rgb)
+
+    return {
+        "label": label,
+        "confidence": confidence,
+        "probs": probs,
+        "overlay": overlay
+    }
 
 
 def numpy_rgb_to_base64(rgb_array: np.ndarray) -> str:
@@ -138,7 +175,6 @@ def evaluate_ses_scale(disease_key: str, lesion_percentage: float) -> dict:
 
     ses_levels = disease_data.get("standar_keparahan_ses", [])
 
-    # Pengecekan agar tidak IndexError saat list standar_keparahan_ses kosong
     if not ses_levels:
         return {
             "skala_ses": "N/A",
@@ -166,7 +202,7 @@ def evaluate_ses_scale(disease_key: str, lesion_percentage: float) -> dict:
 
 
 @app.post("/api/predict")
-@app.post("/predict")  # Alias endpoint untuk mencegah 404
+@app.post("/predict")
 async def predict_rice_disease(file: UploadFile = File(...)):
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File harus berupa gambar.")
@@ -174,12 +210,12 @@ async def predict_rice_disease(file: UploadFile = File(...)):
     image_bytes = await file.read()
     pil_image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
 
-    # 1. Inferensi & Grad-CAM dari ModelV2_gradcam_utils.py
-    cam_result = predict_with_cam(model, pil_image, transform, CLASS_NAMES, DEVICE)
+    # 1. Inferensi & CAM menggunakan ONNX Runtime
+    cam_result = predict_with_onnx_cam(pil_image)
     predicted_class = cam_result["label"]
     confidence_pct = round(cam_result["confidence"] * 100, 2)
 
-    # Tambahan: Cek apakah gambar adalah alang-alang / gulma / bukan daun padi
+    # Cek apakah gambar adalah alang-alang / gulma / bukan daun padi
     probs = np.array(cam_result["probs"], dtype=np.float32)
     entropy = float(-np.sum(probs * np.log(probs + 1e-12)))
     if confidence_pct < CONFIDENCE_THRESHOLD or entropy > ENTROPY_THRESHOLD:
